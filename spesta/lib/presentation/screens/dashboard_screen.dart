@@ -137,17 +137,22 @@ class DashboardScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: TransactionListCard(
-                                expenses: expenses,
-                                members: group.members,
-                                settlements: settlements,
-                                activeGroupId: group.id,
-                                onShowAll: () {
-                                  ref
-                                          .read(activeSidebarProvider.notifier)
-                                          .state =
-                                      SidebarPage.transaksi;
-                                },
+                              child: SizedBox(
+                                // Hindari overflow/infinite height pada area
+                                // 'Transaksi Terbaru' (Dashboard)
+                                height: 400,
+                                child: TransactionListCard(
+                                  expenses: expenses,
+                                  members: group.members,
+                                  settlements: settlements,
+                                  activeGroupId: group.id,
+                                  onShowAll: () {
+                                    ref
+                                        .read(activeSidebarProvider.notifier)
+                                        .state = SidebarPage
+                                        .transaksi;
+                                  },
+                                ),
                               ),
                             ),
                             const SizedBox(width: 16),
