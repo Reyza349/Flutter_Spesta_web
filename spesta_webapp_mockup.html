@@ -1,0 +1,656 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: transparent; }
+
+  :root {
+    --bg-main: #0a0a0a;
+    --bg-card: #111111;
+    --bg-card2: #161616;
+    --bg-card3: #1a1a1a;
+    --green: #00e676;
+    --green-dim: #00c853;
+    --green-glow: rgba(0,230,118,0.18);
+    --green-muted: #1b3a26;
+    --red: #ef5350;
+    --red-muted: #3a1b1b;
+    --text-p: #f0f0f0;
+    --text-s: #888;
+    --text-m: #555;
+    --border: rgba(255,255,255,0.06);
+    --border-green: rgba(0,230,118,0.25);
+  }
+
+  .app {
+    background: var(--bg-main);
+    min-height: 600px;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    grid-template-rows: auto 1fr;
+    font-family: var(--font-sans, system-ui, sans-serif);
+    color: var(--text-p);
+    font-size: 13px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 0.5px solid rgba(255,255,255,0.08);
+  }
+
+  /* TOP NAV */
+  .topnav {
+    grid-column: 1 / -1;
+    background: #0d0d0d;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    height: 52px;
+    gap: 14px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 15px; font-weight: 500; color: var(--text-p);
+    margin-right: auto;
+  }
+  .logo-icon {
+    width: 28px; height: 28px;
+    background: var(--green);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .nav-pill {
+    background: var(--green-muted);
+    color: var(--green);
+    border: 0.5px solid var(--border-green);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .avatar {
+    width: 30px; height: 30px;
+    background: linear-gradient(135deg, #1a3a2a, #00c853);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 500; color: #fff;
+    border: 1.5px solid var(--border-green);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: #0d0d0d;
+    border-right: 0.5px solid var(--border);
+    padding: 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .sidebar-section {
+    padding: 8px 16px 4px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-m);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 16px;
+    cursor: pointer;
+    color: var(--text-s);
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    font-size: 13px;
+  }
+  .sidebar-item.active {
+    background: rgba(0,230,118,0.06);
+    color: var(--green);
+    border-left-color: var(--green);
+  }
+  .sidebar-item i { font-size: 16px; }
+  .sidebar-item .badge {
+    margin-left: auto;
+    background: var(--green-muted);
+    color: var(--green);
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  .group-chip {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 14px;
+    margin: 0 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--text-s);
+    font-size: 12px;
+  }
+  .group-chip.active {
+    background: var(--bg-card3);
+    color: var(--text-p);
+  }
+  .group-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+
+  /* MAIN CONTENT */
+  .main {
+    background: var(--bg-main);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow: hidden;
+  }
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .page-title { font-size: 20px; font-weight: 500; color: var(--text-p); }
+  .page-sub { font-size: 12px; color: var(--text-s); margin-top: 2px; }
+  .btn-primary {
+    background: var(--green);
+    color: #0a0a0a;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* STAT CARDS */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .stat-card {
+    background: var(--bg-card);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .stat-card.accent { border-color: var(--border-green); background: rgba(0,230,118,0.04); }
+  .stat-label { font-size: 11px; color: var(--text-s); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+  .stat-value { font-size: 22px; font-weight: 500; color: var(--text-p); }
+  .stat-value.green { color: var(--green); }
+  .stat-value.red { color: var(--red); }
+  .stat-change { font-size: 11px; color: var(--text-m); display: flex; align-items: center; gap: 4px; }
+  .change-up { color: var(--green); }
+  .change-dn { color: var(--red); }
+
+  /* BODY GRID */
+  .body-grid { display: grid; grid-template-columns: 1fr 300px; gap: 16px; }
+
+  /* TRANSACTION LIST */
+  .card {
+    background: var(--bg-card);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 16px 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .card-title { font-size: 13px; font-weight: 500; color: var(--text-p); }
+  .card-action { font-size: 11px; color: var(--green); cursor: pointer; }
+  .tx-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 16px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .tx-row:last-child { border-bottom: none; }
+  .tx-icon {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .tx-icon.food { background: rgba(0,230,118,0.12); color: var(--green); }
+  .tx-icon.transport { background: rgba(59,130,246,0.12); color: #60a5fa; }
+  .tx-icon.hotel { background: rgba(168,85,247,0.12); color: #c084fc; }
+  .tx-icon.ticket { background: rgba(245,158,11,0.12); color: #fbbf24; }
+  .tx-info { flex: 1; min-width: 0; }
+  .tx-name { font-size: 13px; color: var(--text-p); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx-meta { font-size: 11px; color: var(--text-s); margin-top: 1px; }
+  .tx-right { text-align: right; flex-shrink: 0; }
+  .tx-amount { font-size: 13px; font-weight: 500; color: var(--text-p); }
+  .tx-payer { font-size: 11px; color: var(--green); margin-top: 1px; }
+
+  /* RIGHT PANEL */
+  .right-panel { display: flex; flex-direction: column; gap: 14px; }
+
+  /* DONUT CHART — SVG inline */
+  .donut-wrap { padding: 16px; }
+  .donut-legend { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .legend-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text-s); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .legend-pct { margin-left: auto; color: var(--text-p); font-weight: 500; }
+
+  /* MEMBER BALANCES */
+  .member-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .member-row:last-child { border-bottom: none; }
+  .member-av {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500; flex-shrink: 0;
+  }
+  .member-name { font-size: 12px; color: var(--text-p); font-weight: 500; }
+  .member-status { font-size: 10px; margin-top: 1px; }
+  .member-bal { margin-left: auto; text-align: right; font-size: 13px; font-weight: 500; }
+
+  /* SETTLEMENT */
+  .settle-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 16px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .settle-row:last-child { border-bottom: none; }
+  .settle-from, .settle-to {
+    font-size: 12px; font-weight: 500; color: var(--text-p);
+    background: var(--bg-card3);
+    border-radius: 6px;
+    padding: 3px 8px;
+  }
+  .settle-arrow { color: var(--green); font-size: 14px; }
+  .settle-amount { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--green); }
+
+  /* 3D CANVAS */
+  .hero-3d {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0a0f0a 0%, #0d1a0d 100%);
+    border: 0.5px solid var(--border-green);
+    height: 140px;
+    margin-bottom: 2px;
+  }
+  canvas#c3d { display: block; }
+  .hero-label {
+    position: absolute; bottom: 12px; left: 16px;
+    font-size: 11px; color: var(--green); font-weight: 500; letter-spacing: 0.05em;
+  }
+  .hero-sub {
+    position: absolute; bottom: 12px; right: 16px;
+    font-size: 11px; color: var(--text-s);
+  }
+</style>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Spesta — smart expense splitter web app mockup with dashboard, transactions, charts, and member balances</h2>
+
+<div class="app">
+
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <div class="logo">
+      <div class="logo-icon">💚</div>
+      Spesta
+    </div>
+    <span class="nav-pill">Liburan Lombok 🏝</span>
+    <div style="display:flex;align-items:center;gap:8px">
+      <i class="ti ti-bell" style="font-size:18px;color:var(--text-s)" aria-hidden="true"></i>
+      <div class="avatar">RZ</div>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">Menu</div>
+    <div class="sidebar-item active"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Dashboard</div>
+    <div class="sidebar-item"><i class="ti ti-receipt" aria-hidden="true"></i> Transaksi <span class="badge">12</span></div>
+    <div class="sidebar-item"><i class="ti ti-users" aria-hidden="true"></i> Anggota</div>
+    <div class="sidebar-item"><i class="ti ti-chart-donut" aria-hidden="true"></i> Analitik</div>
+    <div class="sidebar-item"><i class="ti ti-file-export" aria-hidden="true"></i> Ekspor PDF</div>
+
+    <div class="sidebar-section" style="margin-top:16px">Grup Aktif</div>
+    <div class="group-chip active">
+      <span class="group-dot" style="background:#00e676"></span> Liburan Lombok
+    </div>
+    <div class="group-chip">
+      <span class="group-dot" style="background:#60a5fa"></span> Kos Bareng
+    </div>
+    <div class="group-chip">
+      <span class="group-dot" style="background:#fbbf24"></span> Tugas Akhir Tim
+    </div>
+
+    <div style="margin-top:auto;padding:12px 12px 0">
+      <div style="background:var(--bg-card3);border-radius:10px;padding:12px;border:0.5px solid var(--border-green)">
+        <div style="font-size:11px;color:var(--green);font-weight:500;margin-bottom:4px">💡 Smart Settlement</div>
+        <div style="font-size:11px;color:var(--text-s);line-height:1.5">3 transaksi bisa disederhanakan menjadi 1 transfer</div>
+        <div style="margin-top:8px;font-size:11px;color:var(--green);cursor:pointer">Lihat Saran →</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- HEADER -->
+    <div class="page-header">
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">Grup: Liburan Lombok · 4 anggota · 12 transaksi</div>
+      </div>
+      <button class="btn-primary"><i class="ti ti-plus" style="font-size:14px" aria-hidden="true"></i> Tambah Transaksi</button>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card accent">
+        <div class="stat-label">Total Pengeluaran</div>
+        <div class="stat-value">Rp1,24 jt</div>
+        <div class="stat-change"><span class="change-up">↑ 18%</span> dari kemarin</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Kamu harus terima</div>
+        <div class="stat-value green">+Rp187rb</div>
+        <div class="stat-change"><span style="color:var(--text-m)">dari 2 orang</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Kamu harus bayar</div>
+        <div class="stat-value red">−Rp64rb</div>
+        <div class="stat-change"><span style="color:var(--text-m)">ke 1 orang</span></div>
+      </div>
+    </div>
+
+    <!-- BODY GRID -->
+    <div class="body-grid">
+
+      <!-- TRANSACTION LIST -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Transaksi Terbaru</div>
+          <div class="card-action">Lihat semua</div>
+        </div>
+
+        <div class="tx-row">
+          <div class="tx-icon food"><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i></div>
+          <div class="tx-info">
+            <div class="tx-name">Makan malam Sate Rembiga</div>
+            <div class="tx-meta">3 Jul · Dibagi ke: Randi, Siti, Budi</div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount">Rp240.000</div>
+            <div class="tx-payer">dibayar Randi</div>
+          </div>
+        </div>
+
+        <div class="tx-row">
+          <div class="tx-icon transport"><i class="ti ti-car" aria-hidden="true"></i></div>
+          <div class="tx-info">
+            <div class="tx-name">Sewa motor 2 unit</div>
+            <div class="tx-meta">3 Jul · Dibagi ke: semua</div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount">Rp320.000</div>
+            <div class="tx-payer">dibayar Siti</div>
+          </div>
+        </div>
+
+        <div class="tx-row">
+          <div class="tx-icon ticket"><i class="ti ti-ticket" aria-hidden="true"></i></div>
+          <div class="tx-info">
+            <div class="tx-name">Tiket Pantai Kuta Lombok</div>
+            <div class="tx-meta">2 Jul · Dibagi ke: semua</div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount">Rp80.000</div>
+            <div class="tx-payer">dibayar Angga</div>
+          </div>
+        </div>
+
+        <div class="tx-row">
+          <div class="tx-icon hotel"><i class="ti ti-bed" aria-hidden="true"></i></div>
+          <div class="tx-info">
+            <div class="tx-name">Villa Senggigi 2 malam</div>
+            <div class="tx-meta">1 Jul · Dibagi ke: semua</div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount">Rp600.000</div>
+            <div class="tx-payer">dibayar Budi</div>
+          </div>
+        </div>
+
+        <!-- SETTLEMENT -->
+        <div style="padding:12px 16px;border-top:0.5px solid var(--border);background:rgba(0,230,118,0.03)">
+          <div style="font-size:11px;font-weight:500;color:var(--green);margin-bottom:8px;display:flex;align-items:center;gap:6px">
+            <i class="ti ti-sparkles" style="font-size:13px" aria-hidden="true"></i> Smart Settlement — sederhanakan utang
+          </div>
+          <div class="settle-row" style="padding:6px 0;border-bottom:0.5px solid var(--border)">
+            <span class="settle-from">Randi</span>
+            <i class="ti ti-arrow-right settle-arrow" aria-hidden="true"></i>
+            <span class="settle-to">Budi</span>
+            <span class="settle-amount">Rp64.000</span>
+          </div>
+          <div class="settle-row" style="padding:6px 0">
+            <span class="settle-from">Angga</span>
+            <i class="ti ti-arrow-right settle-arrow" aria-hidden="true"></i>
+            <span class="settle-to">Siti</span>
+            <span class="settle-amount">Rp123.000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div class="right-panel">
+
+        <!-- 3D HERO -->
+        <div class="hero-3d">
+          <canvas id="c3d" width="280" height="140"></canvas>
+          <div class="hero-label">Balance Engine</div>
+          <div class="hero-sub">100% lokal · no server</div>
+        </div>
+
+        <!-- DONUT CHART -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Kategori Pengeluaran</div>
+          </div>
+          <div class="donut-wrap">
+            <div style="display:flex;align-items:center;gap:16px">
+              <svg width="90" height="90" viewBox="0 0 90 90">
+                <circle cx="45" cy="45" r="32" fill="none" stroke="#1a1a1a" stroke-width="14"/>
+                <!-- Akomodasi 48% -->
+                <circle cx="45" cy="45" r="32" fill="none" stroke="#00e676" stroke-width="14"
+                  stroke-dasharray="96.5 104.5" stroke-dashoffset="25" stroke-linecap="butt"/>
+                <!-- Makanan 19% -->
+                <circle cx="45" cy="45" r="32" fill="none" stroke="#60a5fa" stroke-width="14"
+                  stroke-dasharray="38.2 162.8" stroke-dashoffset="-71.5" stroke-linecap="butt"/>
+                <!-- Transport 26% -->
+                <circle cx="45" cy="45" r="32" fill="none" stroke="#a78bfa" stroke-width="14"
+                  stroke-dasharray="52.3 148.7" stroke-dashoffset="-109.7" stroke-linecap="butt"/>
+                <!-- Tiket 6% -->
+                <circle cx="45" cy="45" r="32" fill="none" stroke="#fbbf24" stroke-width="14"
+                  stroke-dasharray="13" stroke-dashoffset="-162" stroke-linecap="butt"/>
+                <text x="45" y="48" text-anchor="middle" font-size="11" fill="#f0f0f0" font-weight="500" font-family="system-ui">Rp1,24jt</text>
+              </svg>
+              <div class="donut-legend">
+                <div class="legend-row"><span class="legend-dot" style="background:#00e676"></span> Akomodasi <span class="legend-pct">48%</span></div>
+                <div class="legend-row"><span class="legend-dot" style="background:#a78bfa"></span> Transport <span class="legend-pct">26%</span></div>
+                <div class="legend-row"><span class="legend-dot" style="background:#60a5fa"></span> Makanan <span class="legend-pct">19%</span></div>
+                <div class="legend-row"><span class="legend-dot" style="background:#fbbf24"></span> Tiket <span class="legend-pct">7%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MEMBER BALANCES -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Saldo Anggota</div>
+            <div class="card-action">Detail</div>
+          </div>
+          <div class="member-row">
+            <div class="member-av" style="background:rgba(0,230,118,0.15);color:#00e676">RN</div>
+            <div>
+              <div class="member-name">Randi</div>
+              <div class="member-status" style="color:var(--red)">Perlu bayar</div>
+            </div>
+            <div class="member-bal" style="color:var(--red)">−Rp64rb</div>
+          </div>
+          <div class="member-row">
+            <div class="member-av" style="background:rgba(96,165,250,0.15);color:#60a5fa">ST</div>
+            <div>
+              <div class="member-name">Siti</div>
+              <div class="member-status" style="color:var(--green)">Akan menerima</div>
+            </div>
+            <div class="member-bal" style="color:var(--green)">+Rp123rb</div>
+          </div>
+          <div class="member-row">
+            <div class="member-av" style="background:rgba(251,191,36,0.15);color:#fbbf24">BD</div>
+            <div>
+              <div class="member-name">Budi</div>
+              <div class="member-status" style="color:var(--green)">Akan menerima</div>
+            </div>
+            <div class="member-bal" style="color:var(--green)">+Rp64rb</div>
+          </div>
+          <div class="member-row">
+            <div class="member-av" style="background:rgba(167,139,250,0.15);color:#a78bfa">AG</div>
+            <div>
+              <div class="member-name">Angga</div>
+              <div class="member-status" style="color:var(--text-s)">Lunas</div>
+            </div>
+            <div class="member-bal" style="color:var(--text-s)">Rp0</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  const canvas = document.getElementById('c3d');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  let t = 0;
+
+  function drawCoin(cx, cy, rx, ry, angle, color, labelColor, label) {
+    const ry2 = ry * Math.abs(Math.sin(angle));
+    const tilt = Math.cos(angle);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    if(tilt >= 0) {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry2 > 2 ? ry2 : 2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = tilt > 0.05 ? '#0d2a1a' : '#1a1a1a';
+      ctx.fill();
+    }
+
+    ctx.beginPath();
+    ctx.ellipse(0, -4, rx, ry2 > 2 ? ry2 : 2, 0, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,230,118,0.4)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+
+    ctx.fillStyle = '#0a0a0a';
+    ctx.fillRect(-rx, -4, rx*2, 4);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry2 > 2 ? ry2 : 2, 0, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,230,118,0.35)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+
+    if(ry2 > 8) {
+      ctx.fillStyle = labelColor;
+      ctx.font = '500 9px system-ui,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, 0, 0);
+    }
+
+    ctx.restore();
+  }
+
+  function drawParticle(x, y, alpha, size) {
+    ctx.beginPath();
+    ctx.arc(x, y, size, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(0,230,118,${alpha})`;
+    ctx.fill();
+  }
+
+  const particles = Array.from({length:18}, (_,i) => ({
+    x: Math.random()*W,
+    y: Math.random()*H,
+    vx: (Math.random()-0.5)*0.4,
+    vy: (Math.random()-0.5)*0.4,
+    a: Math.random()*0.5+0.1,
+    s: Math.random()*1.5+0.5
+  }));
+
+  function drawGrid() {
+    ctx.strokeStyle = 'rgba(0,230,118,0.04)';
+    ctx.lineWidth = 0.5;
+    for(let x=0; x<W; x+=28) {
+      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+    }
+    for(let y=0; y<H; y+=28) {
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    drawGrid();
+
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+      drawParticle(p.x,p.y,p.a*0.6,p.s);
+    });
+
+    const speed = 0.018;
+    const a1 = t * speed;
+    const a2 = t * speed + 2.1;
+    const a3 = t * speed + 4.2;
+
+    drawCoin(70, 72, 38, 14, a1, '#00c853', '#0a0a0a', '円 JPY');
+    drawCoin(140, 68, 36, 14, a2, '#1a5c38', '#00e676', 'Rp IDR');
+    drawCoin(210, 72, 38, 14, a3, '#007d3a', '#b9f5d0', '$ USD');
+
+    ctx.strokeStyle = 'rgba(0,230,118,0.15)';
+    ctx.lineWidth = 0.8;
+    ctx.setLineDash([3,4]);
+    ctx.beginPath();
+    ctx.moveTo(70,72); ctx.lineTo(140,68);
+    ctx.moveTo(140,68); ctx.lineTo(210,72);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const pulse = 0.5 + 0.5*Math.sin(t*0.06);
+    ctx.beginPath();
+    ctx.arc(140, 68, 42 + pulse*4, 0, Math.PI*2);
+    ctx.strokeStyle = `rgba(0,230,118,${0.04 + pulse*0.06})`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(0,230,118,0.7)';
+    ctx.font = '500 10px system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Multi-Currency Converter', 140, 28);
+
+    t++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
